@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NCE Carnival 2026 — Nottingham Country Elementary</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Lilita+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a3a8a; --blue: #3461c1; --sky: #6b9fd4;
+    --gold: #e8b820; --gold-light: #f5d060;
+    --cream: #fdf6d0; --white: #ffffff; --gray: #4a5568; --text-dark: #0f1f50;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Nunito',sans-serif; background:var(--cream); color:var(--text-dark); overflow-x:hidden; }
+  #confetti-canvas { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:999; }
+
+  /* NAV */
+  nav { background:var(--navy); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; box-shadow:0 4px 20px rgba(0,0,0,0.3); }
+  .nav-brand { display:flex; align-items:center; gap:10px; color:var(--white); font-family:'Boogaloo',cursive; font-size:1.3rem; }
+  .knight-icon { height:26px; width:auto; vertical-align:middle; display:inline-block; filter:brightness(0) invert(1); }
+  .knight-icon-gold { height:26px; width:auto; vertical-align:middle; display:inline-block; }
+  .knight-icon-sm { height:20px; width:auto; vertical-align:middle; display:inline-block; filter:brightness(0) invert(1); }
+  .nav-links { display:flex; gap:6px; flex-wrap:wrap; }
+  .nav-links a { color:var(--gold-light); text-decoration:none; font-weight:700; font-size:0.8rem; padding:5px 12px; border:2px solid transparent; border-radius:20px; transition:all 0.2s; letter-spacing:0.5px; text-transform:uppercase; }
+  .nav-links a:hover { border-color:var(--gold); background:rgba(232,184,32,0.15); color:var(--gold); }
+
+  /* HERO */
+  .hero { position:relative; background:var(--navy); min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 24px 80px; overflow:hidden; text-align:center; }
+  .hero-bg-stripes { position:absolute; inset:0; background:repeating-linear-gradient(180deg, rgba(100,161,212,0.10) 0px, rgba(100,161,212,0.10) 60px, transparent 60px, transparent 120px); }
+  .hero-tent { font-size:clamp(80px,16vw,140px); line-height:1; margin-bottom:-10px; filter:drop-shadow(0 8px 24px rgba(0,0,0,0.4)); animation:float 3s ease-in-out infinite; position:relative; z-index:2; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+  .hero-tag { background:var(--gold); color:var(--navy); font-family:'Boogaloo',cursive; font-size:0.9rem; letter-spacing:3px; text-transform:uppercase; padding:6px 20px; border-radius:4px; margin-bottom:14px; display:inline-block; position:relative; z-index:2; }
+  .hero h1 { font-family:'Lilita One',cursive; font-size:clamp(3rem,11vw,7.5rem); line-height:0.92; letter-spacing:-1px; animation:heroIn 0.8s cubic-bezier(0.34,1.56,0.64,1) both; position:relative; z-index:2; }
+  .line-nce { display:block; color:var(--white); -webkit-text-stroke:3px rgba(0,20,80,0.35); paint-order:stroke fill; }
+  .line-carnival { display:block; color:var(--gold); -webkit-text-stroke:3px rgba(0,20,80,0.35); paint-order:stroke fill; }
+  @keyframes heroIn { from{opacity:0;transform:scale(0.75) rotate(-2deg)} to{opacity:1;transform:scale(1) rotate(0)} }
+
+  .hero-meta { margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; position:relative; z-index:2; }
+  .meta-pill { background:rgba(255,255,255,0.11); border:2px solid rgba(255,255,255,0.22); color:var(--white); padding:7px 16px; border-radius:40px; font-weight:800; font-size:0.9rem; display:flex; align-items:center; gap:7px; }
+
+  .countdown { display:flex; align-items:center; gap:8px; margin-top:22px; justify-content:center; flex-wrap:wrap; position:relative; z-index:2; }
+  .cd-block { background:rgba(255,255,255,0.09); border:2px solid rgba(255,255,255,0.18); border-radius:12px; padding:11px 14px; min-width:66px; text-align:center; }
+  .cd-num { font-family:'Lilita One',cursive; font-size:2.1rem; color:var(--gold); line-height:1; letter-spacing:-1px; }
+  .cd-label { font-size:0.63rem; font-weight:800; text-transform:uppercase; letter-spacing:2px; color:rgba(255,255,255,0.5); margin-top:3px; }
+  .cd-colon { font-family:'Lilita One',cursive; font-size:1.8rem; color:rgba(255,255,255,0.22); padding-bottom:16px; }
+
+  .hero-ctas { margin-top:26px; display:flex; gap:14px; flex-wrap:wrap; justify-content:center; position:relative; z-index:2; }
+  .btn-primary { background:var(--gold); color:var(--navy); font-family:'Lilita One',cursive; font-size:1.3rem; padding:15px 36px; border-radius:60px; text-decoration:none; display:inline-flex; align-items:center; gap:9px; box-shadow:0 6px 0 #a07808,0 10px 30px rgba(0,0,0,0.3); transition:all 0.15s; cursor:pointer; }
+  .btn-primary:hover { transform:translateY(-3px); box-shadow:0 9px 0 #a07808,0 14px 30px rgba(0,0,0,0.3); }
+  .btn-secondary { background:transparent; color:var(--white); font-family:'Lilita One',cursive; font-size:1.3rem; padding:13px 36px; border-radius:60px; text-decoration:none; display:inline-flex; align-items:center; gap:9px; border:3px solid rgba(255,255,255,0.55); box-shadow:0 6px 0 rgba(0,0,0,0.2); transition:all 0.15s; cursor:pointer; }
+  .btn-secondary:hover { background:rgba(255,255,255,0.1); border-color:var(--white); transform:translateY(-3px); }
+  .hero-scroll { position:absolute; bottom:28px; left:50%; transform:translateX(-50%); color:rgba(255,255,255,0.38); font-size:0.72rem; letter-spacing:2px; text-transform:uppercase; display:flex; flex-direction:column; align-items:center; gap:5px; animation:bounce 2s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+  /* EVENT INFO BAR */
+  .event-info-bar { background:var(--white); border-bottom:4px solid var(--gold); padding:32px 24px; }
+  .event-info-inner { max-width:1000px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .info-card { display:flex; align-items:flex-start; gap:14px; padding:20px 22px; border-radius:14px; background:var(--cream); border:2px solid rgba(26,58,138,0.1); transition:transform 0.2s,box-shadow 0.2s; }
+  .info-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(26,58,138,0.1); }
+  .info-card .info-icon { font-size:1.8rem; flex-shrink:0; }
+  .info-card h4 { font-weight:800; font-size:0.9rem; color:var(--navy); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px; }
+  .info-card p { font-size:0.88rem; color:var(--gray); line-height:1.5; font-weight:600; }
+  .info-card a { display:inline-block; margin-top:6px; font-size:0.82rem; color:var(--blue); font-weight:800; text-decoration:none; cursor:pointer; }
+  .info-card a:hover { color:var(--navy); text-decoration:underline; }
+
+  /* DIVIDER */
+  .divider { height:12px; background:repeating-linear-gradient(90deg,var(--navy) 0px,var(--navy) 40px,var(--gold) 40px,var(--gold) 80px); }
+
+  .section-label { font-family:'Boogaloo',cursive; font-size:0.95rem; letter-spacing:4px; text-transform:uppercase; color:var(--blue); margin-bottom:8px; display:flex; align-items:center; gap:10px; justify-content:center; }
+  .section-label::before,.section-label::after { content:''; flex:1; height:2px; background:var(--sky); opacity:0.4; }
+  .section-title { font-family:'Lilita One',cursive; font-size:clamp(2.2rem,6vw,3.8rem); color:var(--navy); text-align:center; margin-bottom:44px; line-height:1.1; }
+
+  /* TICKETS */
+  .tickets-section { background:var(--navy); padding:80px 24px; }
+  .tickets-inner { max-width:1100px; margin:0 auto; }
+  .tickets-section .section-title { color:var(--white); }
+  .tickets-section .section-label { color:var(--gold-light); }
+  .tickets-section .section-label::before,.tickets-section .section-label::after { background:var(--gold); }
+  .presale-banner { background:var(--gold); color:var(--navy); border-radius:20px; padding:32px 40px; text-align:center; margin-bottom:40px; position:relative; overflow:hidden; box-shadow:0 8px 0 #a07808; }
+  .presale-banner::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(-30deg,rgba(255,255,255,0.06) 0px,rgba(255,255,255,0.06) 10px,transparent 10px,transparent 20px); }
+  .presale-banner h3 { font-family:'Boogaloo',cursive; font-size:1rem; letter-spacing:3px; text-transform:uppercase; margin-bottom:8px; opacity:0.8; }
+  .presale-price { font-family:'Lilita One',cursive; font-size:clamp(3rem,10vw,5rem); line-height:1; }
+  .presale-sub { font-weight:800; font-size:1.1rem; margin-top:6px; opacity:0.85; }
+  .presale-link { display:inline-block; margin-top:20px; background:var(--navy); color:var(--gold); padding:14px 36px; border-radius:40px; font-family:'Lilita One',cursive; font-size:1.3rem; text-decoration:none; box-shadow:0 5px 0 rgba(0,0,0,0.25); transition:all 0.15s; cursor:pointer; }
+  .presale-link:hover { transform:translateY(-3px); }
+  .ticket-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; }
+  .ticket-card { background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.15); border-radius:16px; padding:28px 20px; text-align:center; color:var(--white); transition:transform 0.2s,background 0.2s; }
+  .ticket-card:hover { background:rgba(255,255,255,0.12); transform:translateY(-4px); }
+  .ticket-card .ticket-count { font-family:'Lilita One',cursive; font-size:2.6rem; color:var(--gold-light); line-height:1; }
+  .ticket-card .ticket-label { font-size:0.9rem; font-weight:700; opacity:0.7; text-transform:uppercase; letter-spacing:1px; margin:4px 0 16px; }
+  .ticket-card .ticket-price { font-family:'Boogaloo',cursive; font-size:2rem; }
+  .ticket-card .per-ticket { font-size:0.8rem; opacity:0.6; margin-top:4px; }
+  .ticket-note { color:rgba(255,255,255,0.55); text-align:center; font-size:0.9rem; margin-top:20px; font-weight:600; }
+
+  /* AUCTION */
+  .auction-section { background:linear-gradient(135deg,var(--cream) 0%,#e8f4ff 100%); padding:80px 24px; }
+  .auction-card { max-width:700px; margin:0 auto; background:var(--white); border-radius:24px; padding:48px 40px; text-align:center; box-shadow:0 20px 60px rgba(26,58,138,0.12); border:3px solid var(--sky); position:relative; overflow:hidden; }
+  .auction-card::after { content:''; position:absolute; top:0;left:0;right:0; height:6px; background:repeating-linear-gradient(90deg,var(--navy) 0px,var(--navy) 20px,var(--gold) 20px,var(--gold) 40px); }
+  .auction-live-badge { display:inline-flex; align-items:center; gap:8px; background:#ef4444; color:white; font-family:'Boogaloo',cursive; font-size:1rem; letter-spacing:2px; padding:6px 18px; border-radius:20px; margin-bottom:20px; animation:pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4)} 50%{box-shadow:0 0 0 10px rgba(239,68,68,0)} }
+  .auction-live-badge .dot { width:8px;height:8px;background:white;border-radius:50%;animation:blink 1s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .auction-card h2 { font-family:'Lilita One',cursive; font-size:clamp(2rem,5vw,3rem); color:var(--navy); line-height:1.1; margin-bottom:12px; }
+  .auction-datetime { font-family:'Boogaloo',cursive; font-size:1.5rem; color:var(--blue); margin-bottom:28px; }
+  .auction-btn { display:inline-flex; align-items:center; gap:10px; background:var(--navy); color:var(--gold); font-family:'Lilita One',cursive; font-size:1.3rem; padding:16px 36px; border-radius:40px; text-decoration:none; box-shadow:0 6px 0 #0c1f50; transition:all 0.15s; cursor:pointer; }
+  .auction-btn:hover { transform:translateY(-3px); }
+
+  /* BAKE SALE */
+  .bake-section { padding:80px 24px; background:var(--cream); }
+  .bake-card { max-width:860px; margin:0 auto; background:var(--white); border-radius:24px; overflow:hidden; box-shadow:0 20px 60px rgba(26,58,138,0.10); display:grid; grid-template-columns:1fr 1fr; }
+  .bake-left { background:var(--navy); padding:48px 40px; color:var(--white); display:flex; flex-direction:column; justify-content:center; }
+  .bake-emoji { font-size:4rem; margin-bottom:16px; }
+  .bake-left h2 { font-family:'Lilita One',cursive; font-size:2.2rem; color:var(--gold); margin-bottom:12px; line-height:1.1; }
+  .bake-left p { font-size:1rem; line-height:1.6; opacity:0.9; }
+  .bake-right { padding:48px 40px; display:flex; flex-direction:column; justify-content:center; gap:20px; }
+  .bake-prize { background:var(--gold); border-radius:16px; padding:20px 24px; display:flex; align-items:center; gap:16px; }
+  .bake-prize .prize-icon { font-size:2.5rem; }
+  .bake-prize h4 { font-family:'Lilita One',cursive; font-size:1.1rem; color:var(--navy); line-height:1.2; }
+  .bake-prize p { font-size:0.85rem; color:var(--navy); opacity:0.8; font-weight:700; }
+  .bake-timeline { display:flex; flex-direction:column; gap:12px; }
+  .timeline-item { display:flex; align-items:flex-start; gap:12px; padding:12px 16px; background:var(--cream); border-radius:12px; border-left:4px solid var(--blue); }
+  .timeline-item .t-icon { font-size:1.3rem; }
+  .timeline-item .t-text h5 { font-weight:800; font-size:0.95rem; color:var(--navy); }
+  .timeline-item .t-text p { font-size:0.82rem; color:var(--gray); font-weight:600; }
+
+  /* VOLUNTEER */
+  .volunteer-section { background:var(--gold); padding:80px 24px; position:relative; overflow:hidden; }
+  .volunteer-section::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(-45deg,rgba(255,255,255,0.05) 0,rgba(255,255,255,0.05) 15px,transparent 15px,transparent 30px); }
+  .volunteer-inner { max-width:1000px; margin:0 auto; position:relative; }
+  .volunteer-section .section-title { color:var(--navy); }
+  .volunteer-section .section-label { color:var(--navy); opacity:0.7; }
+  .volunteer-section .section-label::before,.volunteer-section .section-label::after { background:var(--navy); opacity:0.3; }
+  .volunteer-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-bottom:40px; }
+  .vol-card { background:var(--navy); color:var(--white); border-radius:20px; padding:32px 24px; text-align:center; transition:transform 0.2s; }
+  .vol-card:hover { transform:translateY(-6px); }
+  .vol-card .vol-icon { font-size:3rem; margin-bottom:12px; }
+  .vol-card h3 { font-family:'Boogaloo',cursive; font-size:1.4rem; color:var(--gold); margin-bottom:8px; }
+  .vol-card p { font-size:0.9rem; opacity:0.8; line-height:1.5; }
+  .volunteer-cta { text-align:center; }
+  .btn-vol { display:inline-flex; align-items:center; gap:10px; background:var(--navy); color:var(--gold); font-family:'Lilita One',cursive; font-size:1.5rem; padding:20px 48px; border-radius:60px; text-decoration:none; box-shadow:0 8px 0 #0c1f50,0 12px 40px rgba(0,0,0,0.2); transition:all 0.15s; cursor:pointer; }
+  .btn-vol:hover { transform:translateY(-4px); }
+  .vol-note { margin-top:16px; font-weight:800; color:var(--navy); opacity:0.75; font-size:0.95rem; }
+
+  /* GAME */
+  .game-section { background:var(--navy); padding:80px 24px; }
+  .game-inner { max-width:900px; margin:0 auto; }
+  .game-section .section-label { color:var(--gold-light); }
+  .game-section .section-label::before,.game-section .section-label::after { background:var(--gold); opacity:0.5; }
+  .game-section .section-title { color:var(--white); }
+  .game-intro { text-align:center; color:rgba(255,255,255,0.75); font-size:1rem; font-weight:700; margin-top:-28px; margin-bottom:36px; line-height:1.5; }
+  .game-wrapper { border:3px solid rgba(255,255,255,0.15); border-radius:20px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+  .game-hud { background:rgba(255,255,255,0.06); border-bottom:2px solid rgba(255,255,255,0.1); padding:12px 24px; display:flex; gap:32px; align-items:center; justify-content:center; }
+  .hud-item { display:flex; align-items:center; gap:8px; }
+  .hud-item span { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:rgba(255,255,255,0.45); }
+  .hud-item strong { font-family:'Boogaloo',cursive; font-size:1.5rem; color:var(--gold); }
+  #game-canvas { display:block; width:100%; height:280px; cursor:pointer; touch-action:none; }
+  .game-controls { background:rgba(0,0,0,0.3); padding:10px 20px; text-align:center; color:rgba(255,255,255,0.4); font-size:0.78rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+  .game-controls kbd { background:rgba(255,255,255,0.15); color:var(--gold-light); padding:2px 8px; border-radius:4px; font-family:'Boogaloo',cursive; font-size:0.9rem; border:1px solid rgba(255,255,255,0.2); }
+
+  /* FOOTER */
+  footer { background:#0c1f50; color:rgba(255,255,255,0.7); padding:48px 24px 32px; text-align:center; }
+  .footer-logo { font-family:'Lilita One',cursive; font-size:1.8rem; color:var(--gold); margin-bottom:6px; }
+  .footer-school { font-size:0.85rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; opacity:0.5; margin-bottom:24px; }
+  .footer-links { display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-bottom:24px; }
+  .footer-links a { color:var(--gold-light); text-decoration:none; font-weight:700; font-size:0.9rem; transition:color 0.2s; cursor:pointer; }
+  .footer-links a:hover { color:var(--white); }
+  .footer-email { margin-bottom:24px; font-size:0.9rem; }
+  .footer-email a { color:var(--sky); text-decoration:none; font-weight:700; }
+  .footer-copy { font-size:0.78rem; opacity:0.35; border-top:1px solid rgba(255,255,255,0.1); padding-top:20px; margin-top:8px; }
+
+  .reveal { opacity:0; transform:translateY(30px); transition:opacity 0.6s ease,transform 0.6s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  @media (max-width:700px) {
+    .event-info-inner,.bake-card,.volunteer-grid { grid-template-columns:1fr; }
+    .nav-links { display:none; }
+    .btn-primary,.btn-secondary { font-size:1.05rem; padding:13px 22px; }
+    .cd-num { font-size:1.8rem; } .cd-block { min-width:54px; padding:10px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<nav>
+  <div class="nav-brand"><img class="knight-icon" src="https://resources.finalsite.net/images/f_auto,q_auto/v1744117968/katyisdorg/yqzkuulcmgwcc7bxuh6p/nce.png" alt="NCE Knight"> NCE Carnival 2026</div>
+  <div class="nav-links">
+    <a href="#tickets">Tickets</a><a href="#auction">Auction</a><a href="#bakesale">Bake Sale</a>
+    <a href="#volunteer">Volunteer</a><a href="#game">Mini Game</a>
+    <a href="mailto:carnival@ncepta.org">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-stripes"></div>
+  <div class="hero-tent">🎪</div>
+  <div class="hero-tag">🎪 Nottingham Country Elementary · PTA</div>
+  <h1>
+    <span class="line-nce">NCE</span>
+    <span class="line-carnival">CARNIVAL</span>
+    <span class="line-nce" style="font-size:0.48em;letter-spacing:6px;opacity:0.7;">2026</span>
+  </h1>
+  <div class="hero-meta">
+    <div class="meta-pill">📅 March 27, 2026</div>
+    <div class="meta-pill">🕔 5:00 – 8:00 PM</div>
+    <div class="meta-pill">📍 Katy, TX</div>
+  </div>
+  <div class="countdown">
+    <div class="cd-block"><div class="cd-num" id="cd-days">--</div><div class="cd-label">Days</div></div>
+    <div class="cd-colon">:</div>
+    <div class="cd-block"><div class="cd-num" id="cd-hours">--</div><div class="cd-label">Hours</div></div>
+    <div class="cd-colon">:</div>
+    <div class="cd-block"><div class="cd-num" id="cd-mins">--</div><div class="cd-label">Mins</div></div>
+    <div class="cd-colon">:</div>
+    <div class="cd-block"><div class="cd-num" id="cd-secs">--</div><div class="cd-label">Secs</div></div>
+  </div>
+  <div class="hero-ctas">
+    <a class="btn-primary" onclick="go('https://ncepta.org')" href="https://ncepta.org" target="_blank">🎟️ Buy Tickets</a>
+    <a class="btn-secondary" onclick="go('https://nottinghamcountryelementarypta.membershiptoolkit.com/login-form?r=%2FVolunteer')" href="https://nottinghamcountryelementarypta.membershiptoolkit.com/login-form?r=%2FVolunteer" target="_blank">🙋 Volunteer</a>
+  </div>
+  <div class="hero-scroll">▼ scroll</div>
+</section>
+
+<!-- EVENT INFO -->
+<div class="event-info-bar">
+  <div class="event-info-inner">
+    <div class="info-card reveal">
+      <div class="info-icon">📍</div>
+      <div>
+        <h4>Event Location</h4>
+        <p>Nottingham Country Elementary<br>20500 Kingsland Blvd, Katy, TX 77450</p>
+        <a onclick="go('https://maps.google.com/?q=20500+Kingsland+Blvd+Katy+TX+77450')" href="https://maps.google.com/?q=20500+Kingsland+Blvd+Katy+TX+77450" target="_blank">Get Directions →</a>
+      </div>
+    </div>
+    <div class="info-card reveal" style="transition-delay:0.1s">
+      <div class="info-icon">🚗</div>
+      <div>
+        <h4>Overflow Parking</h4>
+        <p>Kingsland Baptist Church<br>20555 Kingsland Blvd (across the street)</p>
+        <a onclick="go('https://maps.google.com/?q=20555+Kingsland+Blvd+Katy+TX+77450')" href="https://maps.google.com/?q=20555+Kingsland+Blvd+Katy+TX+77450" target="_blank">Get Directions →</a>
+      </div>
+    </div>
+    <div class="info-card reveal" style="transition-delay:0.2s">
+      <div class="info-icon">🕔</div>
+      <div>
+        <h4>Event Hours</h4>
+        <p>Friday, March 27, 2026<br>5:00 PM – 8:00 PM</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- TICKETS -->
+<section class="tickets-section" id="tickets">
+  <div class="tickets-inner">
+    <div class="section-label">🎟️ Get Your Tickets</div>
+    <h2 class="section-title" style="color:white;">Grab 'Em Before the Price Goes Up!</h2>
+    <div class="presale-banner reveal">
+      <h3>⭐ Presale Deal — Best Value ⭐</h3>
+      <div class="presale-price">$22 <span style="font-size:0.5em;opacity:0.8;">presale</span></div>
+      <div class="presale-sub">= 42 tickets · That's just 52¢ a ticket!</div>
+      <a class="presale-link" onclick="go('https://ncepta.org')" href="https://ncepta.org" target="_blank">Buy Presale at NCEPTA.org →</a>
+    </div>
+    <p style="color:rgba(255,255,255,0.6);text-align:center;font-weight:700;margin-bottom:24px;letter-spacing:1px;text-transform:uppercase;font-size:0.85rem;">At-The-Door Pricing</p>
+    <div class="ticket-grid reveal">
+      <div class="ticket-card"><div class="ticket-count">1</div><div class="ticket-label">Ticket</div><div class="ticket-price">$1</div><div class="per-ticket">$1.00 each</div></div>
+      <div class="ticket-card"><div class="ticket-count">8</div><div class="ticket-label">Tickets</div><div class="ticket-price">$5</div><div class="per-ticket">62.5¢ each</div></div>
+      <div class="ticket-card"><div class="ticket-count">16</div><div class="ticket-label">Tickets</div><div class="ticket-price">$10</div><div class="per-ticket">62.5¢ each</div></div>
+      <div class="ticket-card" style="border-color:rgba(232,184,32,0.45)"><div class="ticket-count">42</div><div class="ticket-label">Tickets</div><div class="ticket-price">$25</div><div class="per-ticket">59.5¢ each</div></div>
+    </div>
+    <p class="ticket-note">💡 Save $3 by buying your 42-ticket pack in presale vs. at the door!</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- AUCTION -->
+<section class="auction-section" id="auction">
+  <div class="section-label">🏆 Spring Auction</div>
+  <div class="auction-card reveal">
+    <div class="auction-live-badge"><div class="dot"></div> Going Live Soon</div>
+    <h2>Spring Auction 🎉</h2>
+    <div class="auction-datetime">📅 March 20, 2026 · Starting at 7:00 AM</div>
+    <p style="font-size:1rem;color:var(--gray);margin-bottom:28px;line-height:1.6;font-weight:600;">Don't miss your chance to bid on amazing items! The online auction opens bright and early — set your alarm and get ready to bid.</p>
+    <a class="auction-btn" onclick="go('https://carnivalauction2026.auctria.events')" href="https://carnivalauction2026.auctria.events" target="_blank">🔨 Go to the Auction</a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BAKE SALE -->
+<section class="bake-section" id="bakesale">
+  <div class="section-label">🧁 Bake Sale</div>
+  <div class="section-title">Calling All Bakers!</div>
+  <div class="bake-card reveal">
+    <div class="bake-left">
+      <div class="bake-emoji">🍕🧁</div>
+      <h2>Win a Pizza Party for Your Class!</h2>
+      <p>The top 2 classes with the most donated baked goods <em>and</em> 2-liter sodas will receive a full class pizza party. Start baking — and donating!</p>
+    </div>
+    <div class="bake-right">
+      <div class="bake-prize"><div class="prize-icon">🏆</div><div><h4>Top 2 Classes Win!</h4><p>Most donated goods + sodas = 🍕 pizza party</p></div></div>
+      <div class="bake-timeline">
+        <div class="timeline-item"><div class="t-icon">🥤</div><div class="t-text"><h5>2-Liter Sodas</h5><p>Accepting donations NOW</p></div></div>
+        <div class="timeline-item"><div class="t-icon">🧁</div><div class="t-text"><h5>Baked Goods</h5><p>Accepted March 23 – 27</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- VOLUNTEER -->
+<section class="volunteer-section" id="volunteer">
+  <div class="volunteer-inner">
+    <div class="section-label">🙌 Help Make It Happen</div>
+    <h2 class="section-title">Volunteers Needed!</h2>
+    <div class="volunteer-grid reveal">
+      <div class="vol-card"><div class="vol-icon">🎮</div><h3>Games & Booths</h3><p>Run the fun! Keep the games going and kids smiling all night long.</p></div>
+      <div class="vol-card"><div class="vol-icon">🔧</div><h3>Setup & Cleanup</h3><p>Help us transform the space before and restore it after the big night.</p></div>
+      <div class="vol-card"><div class="vol-icon">🍕</div><h3>Food Stations</h3><p>Keep the carnival snacks and treats flowing for hungry Knights!</p></div>
+    </div>
+    <div class="volunteer-cta reveal">
+      <a class="btn-vol" onclick="go('https://nottinghamcountryelementarypta.membershiptoolkit.com/login-form?r=%2FVolunteer')" href="https://nottinghamcountryelementarypta.membershiptoolkit.com/login-form?r=%2FVolunteer" target="_blank"><img class="knight-icon" src="https://resources.finalsite.net/images/f_auto,q_auto/v1744117968/katyisdorg/yqzkuulcmgwcc7bxuh6p/nce.png" alt="NCE Knight"> Sign Up to Volunteer</a>
+      <div class="vol-note">One shift = a huge impact! · NCEPTA.org</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- GAME -->
+<section class="game-section" id="game">
+  <div class="game-inner">
+    <div class="section-label"><img class="knight-icon-sm" src="https://resources.finalsite.net/images/f_auto,q_auto/v1744117968/katyisdorg/yqzkuulcmgwcc7bxuh6p/nce.png" alt="NCE Knight" style="filter:brightness(0) sepia(1) hue-rotate(195deg) saturate(3) brightness(1.6);"> Mini Game</div>
+    <h2 class="section-title">Knight Runner</h2>
+    <p class="game-intro">Get stoked for the Carnival while you wait!<br>Dodge obstacles, collect golden tickets, and earn your glory!</p>
+    <div class="game-wrapper reveal">
+      <div class="game-hud">
+        <div class="hud-item"><span>Score</span><strong id="game-score">0</strong></div>
+        <div class="hud-item"><span>Tickets</span><strong id="game-tickets">🎟️ 0</strong></div>
+        <div class="hud-item"><span>Best</span><strong id="game-best">0</strong></div>
+      </div>
+      <canvas id="game-canvas"></canvas>
+      <div class="game-controls"><kbd>SPACE</kbd> or <kbd>TAP</kbd> to jump</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo"><img class="knight-icon-gold" src="https://resources.finalsite.net/images/f_auto,q_auto/v1744117968/katyisdorg/yqzkuulcmgwcc7bxuh6p/nce.png" alt="NCE Knight" style="height:32px;"> NCE Carnival 2026</div>
+  <div class="footer-school">Nottingham Country Elementary · PTA</div>
+  <div class="footer-links">
+    <a onclick="go('https://ncepta.org')" href="https://ncepta.org" target="_blank">Buy Tickets</a>
+    <a onclick="go('https://carnivalauction2026.auctria.events')" href="https://carnivalauction2026.auctria.events" target="_blank">Spring Auction</a>
+    <a onclick="go('https://nottinghamcountryelementarypta.membershiptoolkit.com/login-form?r=%2FVolunteer')" href="https://nottinghamcountryelementarypta.membershiptoolkit.com/login-form?r=%2FVolunteer" target="_blank">Volunteer</a>
+    <a onclick="go('https://ncepta.org')" href="https://ncepta.org" target="_blank">NCEPTA.org</a>
+  </div>
+  <div class="footer-email">Questions? <a href="mailto:carnival@ncepta.org">carnival@ncepta.org</a></div>
+  <div class="footer-copy">© 2026 Nottingham Country Elementary PTA · Go Knights! <img src="https://resources.finalsite.net/images/f_auto,q_auto/v1744117968/katyisdorg/yqzkuulcmgwcc7bxuh6p/nce.png" alt="NCE Knight" style="height:14px;vertical-align:middle;opacity:0.5;"></div>
+</footer>
+
+<script>
+function go(url){ try{ window.open(url,'_blank','noopener,noreferrer'); }catch(e){ window.location.href=url; } return false; }
+
+/* CONFETTI */
+const cc=document.getElementById('confetti-canvas'),ct=cc.getContext('2d');
+function rsC(){cc.width=window.innerWidth;cc.height=window.innerHeight;} rsC();window.addEventListener('resize',rsC);
+const CL=['#1a3a8a','#e8b820','#f5d060','#6b9fd4','#ffffff','#3461c1'];
+const cp=Array.from({length:80},()=>({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight-window.innerHeight,w:Math.random()*10+5,h:Math.random()*6+3,c:CL[~~(Math.random()*CL.length)],r:Math.random()*Math.PI*2,s:Math.random()*2+1,rs:(Math.random()-.5)*.08,d:(Math.random()-.5)*.8}));
+let cf=0,cr=true;
+(function loop(){if(!cr)return;cf++;ct.clearRect(0,0,cc.width,cc.height);cp.forEach(p=>{ct.save();ct.translate(p.x,p.y);ct.rotate(p.r);ct.fillStyle=p.c;ct.globalAlpha=0.7;ct.fillRect(-p.w/2,-p.h/2,p.w,p.h);ct.restore();p.y+=p.s;p.x+=p.d;p.r+=p.rs;if(p.y>cc.height+20){p.y=-20;p.x=Math.random()*cc.width;}});if(cf>540){cr=false;ct.clearRect(0,0,cc.width,cc.height);return;}requestAnimationFrame(loop);})();
+
+/* COUNTDOWN */
+const TG=new Date('2026-03-27T17:00:00-05:00').getTime();
+function pd(n){return String(n).padStart(2,'0');}
+function tick(){const d=TG-Date.now();if(d<=0){['cd-days','cd-hours','cd-mins','cd-secs'].forEach(id=>document.getElementById(id).textContent='00');return;}document.getElementById('cd-days').textContent=pd(~~(d/86400000));document.getElementById('cd-hours').textContent=pd(~~(d%86400000/3600000));document.getElementById('cd-mins').textContent=pd(~~(d%3600000/60000));document.getElementById('cd-secs').textContent=pd(~~(d%60000/1000));}
+tick();setInterval(tick,1000);
+
+/* SCROLL REVEAL */
+document.querySelectorAll('.reveal').forEach(el=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:0.1}).observe(el));
+
+/* KNIGHT RUNNER */
+const gc=document.getElementById('game-canvas'),gx=gc.getContext('2d');
+const KW=38,KH=58,GV=0.65,JV=-14.5;
+function GY(){return gc.height-58;}
+function rsG(){gc.width=gc.offsetWidth||800;gc.height=280;}rsG();window.addEventListener('resize',()=>{rsG();if(!G.running)rG();});
+const G={running:false,over:false,frame:0,score:0,tickets:0,speed:4,sT:0,tT:0,bg:0,best:+(localStorage.getItem('nce_best')||0),k:{x:90,y:0,vy:0,j:false},obs:[],tix:[]};
+G.k.y=GY();
+function jmp(){if(!G.running&&!G.over){sG();return;}if(G.over){sG();return;}if(!G.k.j){G.k.vy=JV;G.k.j=true;}}
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jmp();}});
+gc.addEventListener('click',jmp);gc.addEventListener('touchstart',e=>{e.preventDefault();jmp();},{passive:false});
+function sG(){Object.assign(G,{running:true,over:false,frame:0,score:0,tickets:0,speed:4,obs:[],tix:[],sT:0,tT:0,bg:0});Object.assign(G.k,{y:GY(),vy:0,j:false});['game-score','game-tickets'].forEach((id,i)=>document.getElementById(id).textContent=i?'🎟️ 0':'0');requestAnimationFrame(gL);}
+function eG(){G.running=false;G.over=true;if(G.score>G.best){G.best=G.score;localStorage.setItem('nce_best',G.best);document.getElementById('game-best').textContent=G.best;}rG();}
+const OT=['barrel','haybale','pennant'];
+function spO(){const t=OT[~~(Math.random()*3)];const d={barrel:{w:34,h:48},haybale:{w:44,h:44},pennant:{w:32,h:60}};G.obs.push({x:gc.width+20,y:GY(),w:d[t].w,h:d[t].h,type:t});}
+function spT(){G.tix.push({x:gc.width+20,y:[GY()-65,GY()-95,GY()-55][~~(Math.random()*3)],r:13});}
+function uG(){
+  G.frame++;G.score=~~(G.frame/5);G.speed=4+~~(G.frame/400)*.6;G.bg=(G.bg+G.speed*.35)%(gc.width+200);
+  const gy=GY();G.k.vy+=GV;G.k.y+=G.k.vy;if(G.k.y>=gy){G.k.y=gy;G.k.vy=0;G.k.j=false;}
+  G.sT++;if(G.sT>=~~(Math.random()*45+78)){spO();G.sT=0;}
+  G.obs.forEach(o=>o.x-=G.speed);G.obs=G.obs.filter(o=>o.x>-80);
+  G.tT++;if(G.tT>=~~(Math.random()*35+55)){spT();G.tT=0;}
+  G.tix.forEach(t=>t.x-=G.speed);G.tix=G.tix.filter(t=>t.x>-40);
+  const kx=G.k.x+5,ky=G.k.y-KH+10,kw=KW-10,kh=KH-12;
+  for(const o of G.obs){if(kx<o.x+o.w-5&&kx+kw>o.x+5&&ky<o.y-4&&ky+kh>o.y-o.h+6){eG();return;}}
+  G.tix=G.tix.filter(t=>{if(Math.hypot(kx+kw/2-t.x,ky+kh/2-t.y)<t.r+14){G.tickets++;G.score+=5;document.getElementById('game-tickets').textContent='🎟️ '+G.tickets;return false;}return true;});
+  document.getElementById('game-score').textContent=G.score;
+}
+function dBG(){
+  const W=gc.width,H=gc.height,gy=GY();
+  const sg=gx.createLinearGradient(0,0,0,gy);sg.addColorStop(0,'#b8d8f0');sg.addColorStop(1,'#ddf0ff');gx.fillStyle=sg;gx.fillRect(0,0,W,gy);
+  const o1=-(G.bg*.28)%(W+200);dT(o1,gy);dT(o1+W+200,gy);
+  const co=-(G.bg*.08)%(W+160);dCl(co+60,28,.9);dCl(co+260,18,.7);dCl(co+W,32,.85);
+  const gg=gx.createLinearGradient(0,gy,0,H);gg.addColorStop(0,'#7bc47f');gg.addColorStop(.18,'#58a85c');gg.addColorStop(.19,'#c4a060');gg.addColorStop(1,'#a88040');gx.fillStyle=gg;gx.fillRect(0,gy,W,H-gy);
+  gx.strokeStyle='#3a8040';gx.lineWidth=2;gx.beginPath();gx.moveTo(0,gy+1);gx.lineTo(W,gy+1);gx.stroke();
+  const df=-(G.bg*.9)%90;gx.strokeStyle='rgba(140,100,40,0.35)';gx.lineWidth=1.5;for(let i=df;i<W;i+=90){gx.beginPath();gx.moveTo(i,gy+18);gx.lineTo(i+45,gy+18);gx.stroke();}
+}
+function dCl(x,y,a){gx.globalAlpha=a*.55;gx.fillStyle='#fff';[0,28,52].forEach(dx=>{gx.beginPath();gx.arc(x+dx,y-(dx===28?6:0),dx===28?18:dx===0?22:20,0,Math.PI*2);gx.fill();});gx.fillRect(x-4,y,60,22);gx.globalAlpha=1;}
+function dT(ox,gy){const c='rgba(80,130,190,0.18)';[[0,90],[180,78],[340,96],[520,82]].forEach(([px,th])=>{gx.fillStyle=c;gx.beginPath();gx.moveTo(ox+px,gy-2);gx.lineTo(ox+px+70,gy-2);gx.lineTo(ox+px+35,gy-th);gx.closePath();gx.fill();});}
+function dObs(o){const{x,y,w,h,type}=o;if(type==='barrel'){gx.fillStyle='#7a4520';gx.beginPath();gx.roundRect(x,y-h,w,h,6);gx.fill();gx.fillStyle='#9a6030';gx.beginPath();gx.roundRect(x+4,y-h+2,w-8,h-4,4);gx.fill();gx.strokeStyle='#3a1808';gx.lineWidth=3;[.22,.5,.78].forEach(t=>{gx.beginPath();gx.moveTo(x+2,y-h+h*t);gx.lineTo(x+w-2,y-h+h*t);gx.stroke();});gx.fillStyle='#f5d060';gx.font='bold 11px sans-serif';gx.textAlign='center';gx.textBaseline='middle';gx.fillText('NCE',x+w/2,y-h/2);}else if(type==='haybale'){gx.fillStyle='#d4a040';gx.beginPath();gx.roundRect(x,y-h,w,h,5);gx.fill();gx.strokeStyle='#b88028';gx.lineWidth=1.5;for(let i=1;i<6;i++){gx.beginPath();gx.moveTo(x+3,y-h+(h/6)*i);gx.lineTo(x+w-3,y-h+(h/6)*i);gx.stroke();}gx.strokeStyle='#7a5010';gx.lineWidth=2.5;gx.beginPath();gx.moveTo(x,y-h);gx.lineTo(x+w,y);gx.stroke();gx.beginPath();gx.moveTo(x+w,y-h);gx.lineTo(x,y);gx.stroke();}else{gx.fillStyle='#c0c8d0';gx.fillRect(x+w/2-3,y-h,6,h);gx.fillStyle='#1a3a8a';gx.beginPath();gx.arc(x+w/2,y-h-6,7,0,Math.PI*2);gx.fill();gx.fillStyle='#e8b820';gx.beginPath();gx.arc(x+w/2,y-h-6,4,0,Math.PI*2);gx.fill();[['#e8b820'],['#1a3a8a'],['#e8b820']].forEach(([c],i)=>{const py=y-h+i*20;gx.fillStyle=c;gx.beginPath();gx.moveTo(x+w/2-3,py);gx.lineTo(x+w/2+22,py+10);gx.lineTo(x+w/2-3,py+20);gx.closePath();gx.fill();});}}
+function dTix(t){const gr=gx.createRadialGradient(t.x,t.y,0,t.x,t.y,t.r*2.5);gr.addColorStop(0,'rgba(232,184,32,0.5)');gr.addColorStop(1,'rgba(232,184,32,0)');gx.fillStyle=gr;gx.beginPath();gx.arc(t.x,t.y,t.r*2.5,0,Math.PI*2);gx.fill();gx.fillStyle='#e8b820';gx.beginPath();gx.arc(t.x,t.y,t.r,0,Math.PI*2);gx.fill();gx.strokeStyle='#c09010';gx.lineWidth=2;gx.stroke();gx.fillStyle='#1a3a8a';gx.font=`bold ${t.r+2}px sans-serif`;gx.textAlign='center';gx.textBaseline='middle';gx.fillText('★',t.x,t.y+1);}
+function dK(){
+  const{x,y}=G.k,fr=G.frame,air=G.k.j||G.k.vy<-.5,ls=air?0:Math.sin(fr*.23)*8,gy2=GY();
+  const ss=Math.max(.25,1-(gy2-y)/130);gx.fillStyle='rgba(0,0,0,0.13)';gx.beginPath();gx.ellipse(x+KW/2,gy2+5,KW*.55*ss,5*ss,0,0,Math.PI*2);gx.fill();
+  gx.save();gx.translate(x+KW*.62,y-KH*.72);gx.rotate(air?-.3:Math.sin(fr*.23)*.18);gx.fillStyle='#3461c1';gx.beginPath();gx.moveTo(0,0);gx.bezierCurveTo(-10,KH*.2,-18,KH*.35,-16,KH*.5);gx.lineTo(-8,KH*.6);gx.lineTo(4,KH*.12);gx.closePath();gx.fill();gx.restore();
+  const lw=11;['left','right'].forEach((side,i)=>{gx.fillStyle='#546070';gx.save();gx.translate(x+(i?22:6),y-KH*.32);gx.rotate(ls*.038*(i?-1:1));gx.fillRect(-lw/2,0,lw,KH*.34+ls*.45*(i?-1:1));gx.fillStyle='#1a3a8a';gx.beginPath();gx.roundRect(-lw/2-2,KH*.30+ls*.45*(i?-1:1),lw+6,11,[0,0,3,3]);gx.fill();gx.restore();});
+  gx.fillStyle='#8da0b3';gx.beginPath();gx.roundRect(x+2,y-KH*.74,KW-4,KH*.43,5);gx.fill();gx.fillStyle='#a0b4c6';gx.beginPath();gx.roundRect(x+6,y-KH*.70,KW-12,KH*.32,4);gx.fill();gx.fillStyle='#e8b820';gx.fillRect(x+6,y-KH*.70,KW-12,4);gx.fillRect(x+6,y-KH*.52,KW-12,3);gx.fillStyle='#1a3a8a';gx.beginPath();gx.arc(x+KW/2,y-KH*.61,5,0,Math.PI*2);gx.fill();gx.fillStyle='#e8b820';gx.font='7px sans-serif';gx.textAlign='center';gx.textBaseline='middle';gx.fillText('★',x+KW/2,y-KH*.61+1);
+  gx.fillStyle='#6a7d90';[[-KW*.48,-.35],[KW-.52,.35]].forEach(([dx,r])=>{gx.beginPath();gx.ellipse(x+KW/2+dx,y-KH*.67,7,5,r,0,Math.PI*2);gx.fill();});
+  gx.fillStyle='#1a3a8a';gx.beginPath();gx.roundRect(x-13,y-KH*.70,14,22,[3,3,6,6]);gx.fill();gx.strokeStyle='#e8b820';gx.lineWidth=1.5;gx.stroke();
+  gx.save();gx.translate(x+KW+3,y-KH*.60);gx.rotate(air?-.55:Math.sin(fr*.23)*.13-.28);gx.fillStyle='#ccd5de';gx.beginPath();gx.roundRect(-2.5,-26,5,34,[2,2,0,0]);gx.fill();gx.fillStyle='#e8b820';gx.fillRect(-8,-3,16,5);gx.fillStyle='#c09010';gx.beginPath();gx.arc(1,13,5,0,Math.PI*2);gx.fill();gx.restore();
+  gx.fillStyle='#8da0b3';gx.beginPath();gx.arc(x+KW/2,y-KH*.82,16,0,Math.PI*2);gx.fill();gx.fillStyle='#7a8f9f';gx.fillRect(x+KW/2-15,y-KH*.82,6,14);gx.fillRect(x+KW/2+9,y-KH*.82,6,14);gx.fillStyle='#0f2050';gx.beginPath();gx.roundRect(x+KW/2-12,y-KH*.89,24,8,2);gx.fill();gx.fillStyle='#5a90c8';gx.fillRect(x+KW/2-9,y-KH*.87,7,2);gx.fillRect(x+KW/2+2,y-KH*.87,7,2);gx.fillStyle='#e8b820';gx.beginPath();gx.roundRect(x+KW/2-14,y-KH*.93,28,6,3);gx.fill();
+  const pw=Math.sin(fr*.14)*4;gx.fillStyle='#3461c1';gx.beginPath();gx.moveTo(x+KW/2+3,y-KH*.97);gx.bezierCurveTo(x+KW/2+10,y-KH-2+pw,x+KW/2+8,y-KH-12+pw,x+KW/2+4,y-KH-18+pw);gx.bezierCurveTo(x+KW/2-2,y-KH-12+pw,x+KW/2-2,y-KH-2+pw,x+KW/2-1,y-KH*.97);gx.closePath();gx.fill();
+}
+function dOv(){
+  const W=gc.width,H=gc.height;
+  if(!G.running&&!G.over){gx.fillStyle='rgba(8,20,60,0.68)';gx.fillRect(0,0,W,H);gx.fillStyle='#e8b820';gx.font=`bold ${Math.min(28,W*.06)}px Lilita One,cursive`;gx.textAlign='center';gx.textBaseline='middle';gx.fillText('★  KNIGHT RUNNER',W/2,H/2-34);gx.fillStyle='#fff';gx.font=`${Math.min(16,W*.035)}px Nunito,sans-serif`;gx.fillText('Press SPACE or tap to start!',W/2,H/2+6);gx.fillStyle='rgba(255,255,255,0.5)';gx.font=`${Math.min(13,W*.028)}px Nunito,sans-serif`;gx.fillText('Dodge obstacles · Collect golden tickets ★',W/2,H/2+32);return;}
+  if(G.over){gx.fillStyle='rgba(8,20,60,0.78)';gx.fillRect(0,0,W,H);gx.fillStyle='#ef4444';gx.font=`bold ${Math.min(30,W*.065)}px Lilita One,cursive`;gx.textAlign='center';gx.textBaseline='middle';gx.fillText('GAME OVER  ★',W/2,H/2-38);gx.fillStyle='#fff';gx.font=`bold ${Math.min(17,W*.037)}px Nunito,sans-serif`;gx.fillText(`Score: ${G.score}  ·  Tickets: 🎟️ ${G.tickets}`,W/2,H/2-4);if(G.score>=G.best&&G.score>0){gx.fillStyle='#f5d060';gx.font=`bold ${Math.min(14,W*.031)}px Nunito,sans-serif`;gx.fillText('🏆 New High Score!',W/2,H/2+22);}gx.fillStyle='#e8b820';gx.font=`bold ${Math.min(14,W*.03)}px Nunito,sans-serif`;gx.fillText('Press SPACE or tap to play again!',W/2,H/2+50);}
+}
+function rG(){gx.clearRect(0,0,gc.width,gc.height);dBG();G.tix.forEach(dTix);G.obs.forEach(dObs);dK();dOv();}
+function gL(){if(!G.running||G.over)return;uG();rG();if(G.running&&!G.over)requestAnimationFrame(gL);}
+document.getElementById('game-best').textContent=G.best;
+rG();
+</script>
+</body>
+</html>
